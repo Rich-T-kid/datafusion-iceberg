@@ -34,7 +34,7 @@ version = "0.12.0"
 [workspace.dependencies]
 anyhow = "1.0.72"
 async-trait = "0.1.89"
-datafusion = "56.0.0"
+datafusion = { git = "https://github.com/apache/datafusion", rev = "27391811b2fb8510e940603b5a99c9032e5fdbf0" }
 datafusion-cli = "56.0.0"
 iceberg-datafusion = { path = "crates/datafusion" }
 iceberg-datafusion-test-tools = { path = "crates/test-tools" }

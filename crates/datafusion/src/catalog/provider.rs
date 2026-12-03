@@ -86,11 +86,11 @@ impl IcebergCatalogProvider {
 }
 
 impl CatalogProvider for IcebergCatalogProvider {
-    fn schema_names(&self) -> Vec<String> {
-        self.schemas.keys().cloned().collect()
+    fn schema_names(&self) -> Result<Vec<String>> {
+        Ok(self.schemas.keys().cloned().collect())
     }
 
-    fn schema(&self, name: &str) -> Option<Arc<dyn SchemaProvider>> {
-        self.schemas.get(name).cloned()
+    fn schema(&self, name: &str) -> Result<Option<Arc<dyn SchemaProvider>>> {
+        Ok(self.schemas.get(name).cloned())
     }
 }

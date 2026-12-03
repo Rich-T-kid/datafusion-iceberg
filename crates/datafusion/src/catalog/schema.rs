@@ -103,8 +103,9 @@ impl IcebergSchemaProvider {
 
 #[async_trait]
 impl SchemaProvider for IcebergSchemaProvider {
-    fn table_names(&self) -> Vec<String> {
-        self.tables
+    fn table_names(&self) -> Result<Vec<String>> {
+        Ok(self
+            .tables
             .iter()
             .flat_map(|entry| {
                 let table_name = entry.key().clone();
@@ -114,16 +115,18 @@ impl SchemaProvider for IcebergSchemaProvider {
                     }),
                 )
             })
-            .collect()
+            .collect())
     }
 
-    fn table_exist(&self, name: &str) -> bool {
-        if let Some((table_name, metadata_table_name)) = name.split_once('$') {
-            self.tables.contains_key(table_name)
-                && MetadataTableType::try_from(metadata_table_name).is_ok()
-        } else {
-            self.tables.contains_key(name)
-        }
+    fn table_exist(&self, name: &str) -> Result<bool> {
+        Ok(
+            if let Some((table_name, metadata_table_name)) = name.split_once('$') {
+                self.tables.contains_key(table_name)
+                    && MetadataTableType::try_from(metadata_table_name).is_ok()
+            } else {
+                self.tables.contains_key(name)
+            },
+        )
     }
 
     async fn table(&self, name: &str) -> Result<Option<Arc<dyn TableProvider>>> {
@@ -150,7 +153,7 @@ impl SchemaProvider for IcebergSchemaProvider {
         table: Arc<dyn TableProvider>,
     ) -> Result<Option<Arc<dyn TableProvider>>> {
         // Check if table already exists
-        if self.table_exist(name.as_str()) {
+        if self.table_exist(name.as_str())? {
             return exec_err!("Table {name} already exists");
         }
 
@@ -213,7 +216,7 @@ impl SchemaProvider for IcebergSchemaProvider {
 
     fn deregister_table(&self, name: &str) -> Result<Option<Arc<dyn TableProvider>>> {
         // Check if table exists
-        if !self.table_exist(name) {
+        if !self.table_exist(name)? {
             return Ok(None);
         }
 
